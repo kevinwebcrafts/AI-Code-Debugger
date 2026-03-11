@@ -1,0 +1,74 @@
+@model List<CodeDebugger.Models.CodeAnalysis>
+
+@{
+    ViewData["Title"] = "Analysis History";
+}
+
+<h2 class="mb-4"><i class="bi bi-clock-history me-2"></i> Analysis History</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-secondary text-center py-5 border-0 bg-dark-subtle">
+        <i class="bi bi-inbox display-4 mb-3 d-block text-secondary"></i>
+        <h4>No history found</h4>
+        <p class="mb-0">You haven't analyzed any code yet.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">Try Analyzing Code</a>
+    </div>
+}
+else
+{
+    <div class="row gx-4 gy-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-12">
+                <div class="card shadow-sm border-0 bg-dark-subtle">
+                    <div class="card-header bg-dark text-white border-bottom border-secondary d-flex justify-content-between align-items-center">
+                        <span class="badge bg-primary">@item.Language</span>
+                        <small class="text-secondary"><i class="bi bi-calendar3 me-1"></i> @item.CreatedAt.ToString("g")</small>
+                    </div>
+                    <div class="card-body bg-dark text-light p-0">
+                        <div class="row g-0">
+                            <!-- Left side: Original Code -->
+                            <div class="col-md-5 border-end border-secondary">
+                                <div class="bg-darker p-2 border-bottom border-secondary"><small class="text-secondary text-uppercase fw-bold">Original Code</small></div>
+                                <pre class="m-0 rounded-0 bg-transparent p-3" style="max-height: 300px; overflow-y: auto;"><code class="language-@(item.Language.ToLower() == "c#" ? "csharp" : item.Language.ToLower())">@item.Code</code></pre>
+                            </div>
+                            <!-- Right side: AI Response -->
+                            <div class="col-md-7">
+                                <div class="bg-darker p-2 border-bottom border-secondary"><small class="text-secondary text-uppercase fw-bold">AI Analysis</small></div>
+                                <div class="p-3 markdown-content" style="max-height: 300px; overflow-y: auto;">
+                                    @Html.Raw(item.AiResponse) 
+                                    <!-- In JS we will convert this markdown to HTML -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Convert Markdown to HTML for history items
+            const markdownElements = document.querySelectorAll('.markdown-content');
+            markdownElements.forEach(el => {
+                const rawMarkdown = el.textContent.trim();
+                if (rawMarkdown) {
+                    el.innerHTML = marked.parse(rawMarkdown);
+                }
+            });
+
+            // Highlight syntax
+            Prism.highlightAll();
+        });
+    </script>
+    <style>
+        .markdown-content h3 { font-size: 1.1rem; color: #0d6efd; margin-top: 1rem; }
+        .markdown-content h3:first-child { margin-top: 0; }
+        .markdown-content pre { padding: 1rem; background-color: #1e1e1e; border-radius: 0.25rem; }
+        .bg-darker { background-color: #121212; }
+    </style>
+}
